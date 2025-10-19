@@ -1,0 +1,147 @@
+﻿<Window x:Class="简易便签.Views.MainWindowView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:prism="http://prismlibrary.com/"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:viewModels="clr-namespace:简易便签.ViewModels"
+        d:DataContext="{d:DesignInstance Type=viewModels:MainWindowViewModel}"
+        mc:Ignorable="d"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        Background="Transparent"
+        AllowsTransparency="True"
+        prism:ViewModelLocator.AutoWireViewModel="True"
+        Title="{Binding Title}"
+        Topmost="{Binding IsTopMost}"
+        Height="600" Width="400">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"></ColumnDefinition>
+            <ColumnDefinition Width="*"></ColumnDefinition>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0"
+                Width="75"
+                Margin="0 35 0 0">
+            <ItemsControl ItemsSource="{Binding Notes}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel></StackPanel>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button x:Name="LeftButton"
+                                materialDesign:ButtonAssist.CornerRadius="25 0 0 25"
+                                Margin="45 0 0 0"
+                                Command="{Binding DataContext.SwitchCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding Id}">
+                            <TextBlock Text="{Binding Name}"
+                                       FontSize="10" />
+                            <i:Interaction.Triggers>
+                                <i:EventTrigger EventName="MouseEnter">
+                                    <i:ChangePropertyAction
+                                        TargetObject="{Binding ElementName=LeftButton}"
+                                        PropertyName="Margin"
+                                        Value="0" />
+                                </i:EventTrigger>
+                                <i:EventTrigger EventName="MouseLeave">
+                                    <i:ChangePropertyAction
+                                        TargetObject="{Binding ElementName=LeftButton}"
+                                        PropertyName="Margin"
+                                        Value="45 0 0 0" />
+                                </i:EventTrigger>
+                            </i:Interaction.Triggers>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+        <Grid Grid.Column="1" MouseLeftButtonDown="UIElement_OnMouseLeftButtonDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"></RowDefinition>
+                <RowDefinition Height="*"></RowDefinition>
+                <RowDefinition Height="Auto"></RowDefinition>
+            </Grid.RowDefinitions>
+            <!-- 标题区 -->
+            <Border Grid.Row="0"
+                    Background="#673ab7">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"></ColumnDefinition>
+                        <ColumnDefinition Width="Auto"></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding Title}"
+                               VerticalAlignment="Center"
+                               Foreground="#320b86"
+                               FontFamily="consolas"
+                               FontWeight="Bold"
+                               Margin="10 0 0 0"
+                               Style="{StaticResource MaterialDesignHeadline6TextBlock}">
+                    </TextBlock>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Style="{StaticResource MaterialDesignFloatingActionButton}"
+                                Width="30"
+                                Height="30"
+                                Margin="2"
+                                Command="{Binding AddCommand}">
+                            <materialDesign:PackIcon Kind="Plus" />
+                        </Button>
+                        <Button Style="{StaticResource MaterialDesignFloatingActionButton}"
+                                Width="30"
+                                Height="30"
+                                Margin="2"
+                                Command="{Binding RemoveCommand}">
+                            <materialDesign:PackIcon Kind="DeleteForeverOutline" />
+                        </Button>
+                        <Button Style="{StaticResource MaterialDesignFloatingActionButton}"
+                                Width="30"
+                                Height="30"
+                                Margin="2"
+                                Command="{Binding PinCommand}">
+                            <materialDesign:PackIcon Kind="PinOutline" />
+                        </Button>
+                        <Button x:Name="ButtonMinimize"
+                                Style="{StaticResource MaterialDesignFloatingActionButton}"
+                                Width="30"
+                                Height="30"
+                                Margin="2"
+                                Click="ButtonMinimize_OnClick">
+                            <materialDesign:PackIcon Kind="WindowMinimize" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <!-- 内容区 -->
+            <Border Grid.Row="1"
+                    Background="#9a67ea">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBox materialDesign:HintAssist.Hint="双击进入编辑模式或保存退出编辑模式"
+                             Text="{Binding SelectedNote.Content}"
+                             FontFamily="consolas"
+                             FontSize="18"
+                             Foreground="Black"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             IsReadOnly="False"
+                             MouseDoubleClick="Control_OnMouseDoubleClick"
+                             LostFocus="UIElement_OnLostFocus">
+                    </TextBox>
+                </ScrollViewer>
+            </Border>
+            <!-- 底部状态区 -->
+            <Border Grid.Row="2"
+                    Background="#9a67ea">
+                <TextBox FontFamily="consolas"
+                         FontSize="20"
+                         Text="{Binding SelectedNote.Name}"
+                         Foreground="#320b86"
+                         FontWeight="Bold">
+                </TextBox>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
